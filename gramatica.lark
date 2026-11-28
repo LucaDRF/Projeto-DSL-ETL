@@ -1,0 +1,63 @@
+// =============================================================
+// DSL ETL — gramática formal (Lark, parser LALR(1))
+// =============================================================
+// Um programa é uma sequência de declarações:
+//   fonte        -> lê um CSV com esquema tipado
+//   transformar  -> aplica etapas, em ordem, sobre uma relação existente
+//   destino      -> exporta uma relação para CSV
+
+start : declaracao+ -> programa
+
+?declaracao : fonte | transformacao | destino
+
+// fonte pedidos = csv "pedidos.csv" { id: inteiro, valor: decimal }
+fonte       : "fonte" NOME "=" "csv" STRING "{" decl_coluna ("," decl_coluna)* "}" -> fonte
+decl_coluna : NOME ":" TIPO                                                        -> decl_coluna
+
+// transformar limpos de pedidos { filtrar(valor > 10) renomear(a -> b) }
+transformacao : "transformar" NOME "de" NOME "{" etapa+ "}" -> transformacao
+
+// destino limpos = csv "saida.csv"
+destino : "destino" NOME "=" "csv" STRING -> destino
+
+?etapa : filtrar | renomear | selecionar | converter
+
+filtrar    : "filtrar" "(" condicao ")"                      -> filtrar
+renomear   : "renomear" "(" NOME "->" NOME ")"               -> renomear
+selecionar : "selecionar" "(" "[" NOME ("," NOME)* "]" ")"   -> selecionar
+converter  : "converter" "(" NOME "," TIPO ")"               -> converter
+
+// Condições: a precedência fica codificada na hierarquia das regras.
+//   ou        (menor precedência)
+//   e
+//   nao
+//   comparação / parênteses   (maior precedência)
+// A recursão à esquerda é aceita pelo LALR(1) e dá associatividade
+// à esquerda: a ou b ou c  =  (a ou b) ou c
+?condicao : condicao "ou" termo_e -> ou
+          | termo_e
+
+?termo_e : termo_e "e" negacao -> e
+         | negacao
+
+?negacao : "nao" negacao       -> nao
+         | comparacao
+         | "(" condicao ")"
+
+comparacao : operando OP operando -> comparacao
+
+?operando : NOME   -> ref_coluna
+          | NUMERO -> literal_num
+          | STRING -> literal_txt
+
+// ── Tokens léxicos ───────────────────────────────────────────
+TIPO   : "inteiro" | "texto" | "decimal" | "data"
+OP     : /(>=|<=|==|!=|>|<)/
+NUMERO : /-?[0-9]+(\.[0-9]+)?/
+NOME   : /[a-záéíóúãõâêîôûàèìòùç_][a-záéíóúãõâêîôûàèìòùç_0-9]*/
+
+// Strings com aspas duplas e escapes no estilo JSON ("a\"b", "\n", "é").
+%import common.ESCAPED_STRING -> STRING
+
+%ignore /[ \n\r\t]+/
+%ignore /#[^\n]*/

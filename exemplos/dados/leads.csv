@@ -1,0 +1,7 @@
+id,nome,email,origem,pontuacao,cadastro
+1,Lead Um,lead1@exemplo.com,site,85,2026-01-15
+2,Lead Dois,,site,90,2026-02-01
+3,Lead Três,lead3@exemplo.com,indicacao,40,2026-02-20
+4,Lead Quatro,lead4@exemplo.com,teste,99,2026-03-03
+5,Lead Cinco,lead5@exemplo.com,feira,55,2026-03-10
+6,Lead Seis,lead6@exemplo.com,site,70,2026-04-12

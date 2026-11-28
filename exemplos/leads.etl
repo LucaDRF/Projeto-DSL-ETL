@@ -1,0 +1,38 @@
+# Importação de leads: o tipo de rotina repetitiva que motivou a DSL.
+# Duas fontes, transformações encadeadas e duas exportações.
+
+fonte leads = csv "exemplos/dados/leads.csv" {
+    id: inteiro,
+    nome: texto,
+    email: texto,
+    origem: texto,
+    pontuacao: texto,      # chega como texto e é convertida abaixo
+    cadastro: data
+}
+
+fonte campanhas = csv "exemplos/dados/campanhas.csv" {
+    codigo: texto,
+    canal: texto,
+    orcamento: decimal
+}
+
+# 1ª transformação: limpeza
+transformar leads_validos de leads {
+    filtrar(email != "" e nao (origem == "teste"))
+    converter(pontuacao, inteiro)
+    renomear(cadastro -> data_cadastro)
+}
+
+# 2ª transformação: parte do resultado da anterior
+transformar leads_quentes de leads_validos {
+    filtrar(pontuacao >= 70 ou origem == "indicacao")
+    selecionar([id, nome, email, pontuacao, data_cadastro])
+}
+
+transformar campanhas_ativas de campanhas {
+    filtrar(orcamento > 0)
+    selecionar([canal, orcamento])
+}
+
+destino leads_quentes = csv "exemplos/saida/leads_quentes.csv"
+destino campanhas_ativas = csv "exemplos/saida/campanhas_ativas.csv"

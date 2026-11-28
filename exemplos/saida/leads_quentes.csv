@@ -1,0 +1,4 @@
+id,nome,email,pontuacao,data_cadastro
+1,Lead Um,lead1@exemplo.com,85,2026-01-15
+3,Lead Três,lead3@exemplo.com,40,2026-02-20
+6,Lead Seis,lead6@exemplo.com,70,2026-04-12

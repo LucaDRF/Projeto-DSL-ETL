@@ -1,0 +1,9 @@
+# Exemplo "simples" (programa original da Fase 1).
+# Execute a partir da raiz do projeto: os caminhos são relativos ao diretório atual.
+fonte pedidos = csv "exemplos/dados/pedidos.csv" { id: inteiro, nome: texto, valor: decimal }
+
+transformar pedidos_acima_de_10 de pedidos {
+    filtrar(valor > 10)
+}
+
+destino pedidos_acima_de_10 = csv "exemplos/saida/simples.csv"

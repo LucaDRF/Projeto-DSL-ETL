@@ -1,0 +1,8 @@
+# Exemplo PROPOSITALMENTE inválido, para demonstrar a análise semântica.
+# Depois de renomear(valor -> preco), a coluna "valor" deixa de existir.
+fonte pedidos = csv "exemplos/dados/pedidos.csv" { id: inteiro, nome: texto, valor: decimal }
+
+transformar pedidos_caros de pedidos {
+    renomear(valor -> preco)
+    filtrar(valor > 100)
+}

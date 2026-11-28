@@ -1,0 +1,16 @@
+# Exemplo "completo" (programa original da Fase 1):
+# usa as quatro operações — filtrar, selecionar, converter e renomear.
+fonte pedidos = csv "exemplos/dados/pedidos.csv" {
+    id: inteiro,
+    nome: texto,
+    valor: decimal
+}
+
+transformar pedidos_final de pedidos {
+    filtrar(valor > 10)
+    selecionar([id, valor])
+    converter(valor, inteiro)
+    renomear(valor -> valor_inteiro)
+}
+
+destino pedidos_final = csv "exemplos/saida/completo.csv"

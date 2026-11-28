@@ -1,0 +1,11 @@
+# Exemplo "composto" (programa original da Fase 1): condições com e/ou/nao
+# e parênteses, mais de um filtro e renomeação.
+fonte pedidos = csv "exemplos/dados/pedidos.csv" { id: inteiro, nome: texto, valor: decimal }
+
+transformar pedidos_limpos de pedidos {
+    filtrar(valor > 10 e nome != "")
+    filtrar(nao (valor > 1000) ou id == 1)
+    renomear(valor -> valor_pedido)
+}
+
+destino pedidos_limpos = csv "exemplos/saida/composto.csv"

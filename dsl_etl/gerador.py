@@ -5,12 +5,15 @@ Mapeamento:
     transformar  -> CREATE TABLE ... AS WITH <uma CTE por etapa> SELECT ...
     destino      -> COPY ... TO ... (FORMAT CSV, HEADER TRUE)
 
-Segurança: todo texto vindo do programa passa por sql_identificador ou
-sql_string; tipos e operadores vêm de dicionários fechados; números vêm de
-tokens já validados pela gramática. O texto bruto do programa nunca é copiado.
+Nomes e strings do programa nunca são copiados direto para o SQL: passam por
+sql_identificador ou sql_string, que cuidam das aspas. Tipos e operadores são
+traduzidos pelos dicionários TIPOS_SQL e OPERADORES_SQL.
 """
 
 from __future__ import annotations
+
+from itertools import count
+from typing import Iterator
 
 from . import arvore
 from .semantico import (
@@ -28,7 +31,7 @@ OPERADORES_SQL = {"==": "=", "!=": "<>", ">": ">", "<": "<", ">=": ">=", "<=": "
 RECUO = "    "
 
 
-# ── Helpers de escape ─────────────────────────────────────────
+# Escape de nomes e strings
 
 
 def sql_identificador(nome: str) -> str:
@@ -41,7 +44,7 @@ def sql_string(valor: str) -> str:
     return "'" + valor.replace("'", "''") + "'"
 
 
-# ── Expressões ────────────────────────────────────────────────
+# Expressões
 
 
 def gerar_expressao(no: arvore.Condicao | arvore.Operando) -> str:
@@ -64,7 +67,7 @@ def gerar_expressao(no: arvore.Condicao | arvore.Operando) -> str:
     raise AssertionError(f"nó de expressão desconhecido: {no!r}")
 
 
-# ── Declarações ───────────────────────────────────────────────
+# Declarações
 
 
 def gerar_fonte(item: FonteAnalisada) -> str:
@@ -112,7 +115,7 @@ def gerar_etapa(item: EtapaAnalisada, origem: str) -> str:
     return f"SELECT {', '.join(colunas)} {de}"
 
 
-def gerar_transformacao(item: TransformacaoAnalisada, contador: list[int]) -> str:
+def gerar_transformacao(item: TransformacaoAnalisada, contador: Iterator[int]) -> str:
     """Uma CTE por etapa, na ordem exata do programa.
 
     'contador' é compartilhado entre transformações para que os nomes
@@ -122,8 +125,7 @@ def gerar_transformacao(item: TransformacaoAnalisada, contador: list[int]) -> st
     ctes = []
     origem = transf.origem
     for etapa in item.etapas:
-        contador[0] += 1
-        nome_cte = f"{PREFIXO_INTERNO}{contador[0]}"
+        nome_cte = f"{PREFIXO_INTERNO}{next(contador)}"
         corpo = gerar_etapa(etapa, origem)
         ctes.append(f"{sql_identificador(nome_cte)} AS (\n{RECUO}{corpo}\n)")
         origem = nome_cte
@@ -149,7 +151,7 @@ def _comentario_origem(no: arvore.No, descricao: str) -> str:
 
 def gerar_sql(programa: ProgramaAnalisado) -> str:
     """Gera o script SQL completo, uma instrução por declaração."""
-    contador = [0]
+    contador = count(1)
     blocos = ["-- Gerado pelo compilador DSL ETL. Execute a partir do diretório do projeto:",
               "-- caminhos relativos são resolvidos a partir do diretório de trabalho atual."]
     for item in programa.declaracoes:

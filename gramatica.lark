@@ -1,6 +1,5 @@
-// =============================================================
-// DSL ETL — gramática formal (Lark, parser LALR(1))
-// =============================================================
+// Gramática da DSL ETL (Lark, parser LALR(1)).
+//
 // Um programa é uma sequência de declarações:
 //   fonte        -> lê um CSV com esquema tipado
 //   transformar  -> aplica etapas, em ordem, sobre uma relação existente
@@ -50,7 +49,7 @@ comparacao : operando OP operando -> comparacao
           | NUMERO -> literal_num
           | STRING -> literal_txt
 
-// ── Tokens léxicos ───────────────────────────────────────────
+// Tokens léxicos
 TIPO   : "inteiro" | "texto" | "decimal" | "data"
 OP     : /(>=|<=|==|!=|>|<)/
 NUMERO : /-?[0-9]+(\.[0-9]+)?/

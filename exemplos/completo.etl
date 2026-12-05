@@ -1,5 +1,5 @@
-# Exemplo "completo" (programa original da Fase 1):
-# usa as quatro operações — filtrar, selecionar, converter e renomear.
+# Exemplo "completo":
+# usa as quatro operações: filtrar, selecionar, converter e renomear.
 fonte pedidos = csv "exemplos/dados/pedidos.csv" {
     id: inteiro,
     nome: texto,

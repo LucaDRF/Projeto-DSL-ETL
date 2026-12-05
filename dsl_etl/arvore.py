@@ -13,9 +13,6 @@ from dataclasses import dataclass, field
 # Tipos da DSL (lista fechada, garantida pelo token TIPO da gramática).
 TIPOS = ("inteiro", "decimal", "texto", "data")
 
-# Operadores de comparação da DSL (lista fechada, garantida pelo token OP).
-OPERADORES = ("==", "!=", ">", "<", ">=", "<=")
-
 
 @dataclass
 class No:
@@ -25,7 +22,7 @@ class No:
     coluna: int | None = field(default=None, kw_only=True, compare=False, repr=False)
 
 
-# ── Expressões (condições de filtrar) ─────────────────────────
+# Expressões (condições de filtrar)
 
 
 @dataclass
@@ -77,7 +74,7 @@ class Nao(No):
 Condicao = Comparacao | E | Ou | Nao
 
 
-# ── Etapas de uma transformação ───────────────────────────────
+# Etapas de uma transformação
 
 
 @dataclass
@@ -105,7 +102,7 @@ class Renomear(No):
 Etapa = Filtrar | Selecionar | Converter | Renomear
 
 
-# ── Declarações ───────────────────────────────────────────────
+# Declarações
 
 
 @dataclass

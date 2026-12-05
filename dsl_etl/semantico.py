@@ -39,7 +39,7 @@ CONVERSOES = frozenset({
 })
 
 
-# ── Representação analisada ───────────────────────────────────
+# Representação analisada
 
 
 @dataclass
@@ -80,7 +80,7 @@ class ProgramaAnalisado:
     caminhos_destinos: set[str]
 
 
-# ── Utilitários ───────────────────────────────────────────────
+# Utilitários
 
 
 def normalizar_caminho(caminho: str) -> str:
@@ -97,7 +97,7 @@ def _verificar_nome_reservado(nome: str, tipo_nome: str, no: arvore.No) -> None:
         raise _erro(f"'{nome}' é palavra reservada da DSL e não pode ser nome de {tipo_nome}", no)
 
 
-# ── Analisador ────────────────────────────────────────────────
+# Analisador
 
 
 class Analisador:
@@ -117,7 +117,7 @@ class Analisador:
                 analisadas.append(self._destino(declaracao))
         return ProgramaAnalisado(analisadas, dict(self.relacoes), self.caminhos_fontes, self.caminhos_destinos)
 
-    # Declarações ──────────────────────────────────────────────
+    # Declarações
 
     def _declarar_relacao(self, nome: str, no: arvore.No) -> None:
         _verificar_nome_reservado(nome, "relação", no)
@@ -174,7 +174,7 @@ class Analisador:
         self.caminhos_destinos.add(caminho)
         return DestinoAnalisado(destino)
 
-    # Etapas: cada uma recebe um esquema e devolve o esquema resultante ─
+    # Etapas: cada uma recebe um esquema e devolve o esquema resultante
 
     def _etapa(self, etapa: arvore.Etapa, esquema: Esquema) -> Esquema:
         if isinstance(etapa, arvore.Filtrar):
@@ -216,7 +216,7 @@ class Analisador:
                         f"(colunas disponíveis: {disponiveis})", no)
         return tipos[nome]
 
-    # Condições e expressões ──────────────────────────────────
+    # Condições e expressões
 
     def _condicao(self, condicao: arvore.Condicao, tipos: dict[str, str]) -> None:
         """Verifica uma condição booleana (e/ou/nao combinam condições)."""

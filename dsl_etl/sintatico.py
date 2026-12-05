@@ -129,17 +129,16 @@ def _descrever_esperado(nomes) -> str:
     return ", ".join(legiveis)
 
 
-def gerar_arvore_sintatica(texto: str) -> Tree:
-    """Retorna a árvore de parsing do Lark (sem converter para AST)."""
+def analisar_sintaxe(texto: str) -> Tree:
+    """Análise léxica e sintática: devolve a árvore de parsing do Lark."""
     try:
         return _lark.parse(texto)
     except UnexpectedInput as erro:
         raise _erro_sintaxe(erro) from None
 
 
-def analisar_sintaxe(texto: str) -> arvore.Programa:
-    """Analisa o texto de um programa .etl e retorna sua AST."""
-    arvore_lark = gerar_arvore_sintatica(texto)
+def construir_ast(arvore_lark: Tree) -> arvore.Programa:
+    """Converte a árvore de parsing na AST do compilador."""
     try:
         return ConstrutorArvore().transform(arvore_lark)
     except VisitError as erro:  # erro lançado dentro do Transformer

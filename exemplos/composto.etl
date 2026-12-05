@@ -1,4 +1,4 @@
-# Exemplo "composto" (programa original da Fase 1): condições com e/ou/nao
+# Exemplo "composto": condições com e/ou/nao
 # e parênteses, mais de um filtro e renomeação.
 fonte pedidos = csv "exemplos/dados/pedidos.csv" { id: inteiro, nome: texto, valor: decimal }
 

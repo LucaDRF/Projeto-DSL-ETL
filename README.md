@@ -1,8 +1,8 @@
-# DSL ETL — compilador de pipelines de dados para SQL
+# DSL ETL: compilador de pipelines de dados para SQL
 
 **Disciplina:** Compiladores
 **Professor:** Luís Carlos
-**Autores:** Luca de Roldão e Felipe Ramos
+**Equipe:** Luca de Roldão e Felipe Ramos
 
 Este compilador, escrito em Python, traduz uma linguagem simples em português
 para comandos SQL. No arquivo `.etl`, você indica qual planilha CSV quer usar e
@@ -35,11 +35,11 @@ programa, sem precisar de servidor.
 
 ## 1. Motivação: o código repetitivo
 
-O projeto pede um módulo cujo código tenha partes repetitivas ou "entediantes".
-Escolhemos as **rotinas de importação e tratamento de dados tabulares**, como a
-importação de leads a partir de planilhas CSV: ler o arquivo com os tipos
-certos, descartar linhas inválidas, escolher colunas, converter tipos, renomear
-campos e exportar o resultado.
+A atividade pede uma linguagem que facilite alguma tarefa tediosa do
+estágio ou do trabalho. Escolhemos as **rotinas de importação e tratamento de
+dados tabulares**, como a importação de leads a partir de planilhas CSV: ler o
+arquivo com os tipos certos, descartar linhas inválidas, escolher colunas,
+converter tipos, renomear campos e exportar o resultado.
 
 Escrito à mão, cada passo vira uma consulta SQL que repete a lista de colunas,
 os casts e as aliases, com aspas em todo lugar. Uma mudança simples, como
@@ -145,8 +145,11 @@ O repositório inclui `.devcontainer/devcontainer.json`. O Codespace já é
 criado com Python 3.12 e as dependências instaladas; não é preciso criar
 `.venv`.
 
-1. Na página do repositório no GitHub, clique em **Code** → aba
-   **Codespaces** → **Create codespace on main**.
+1. Entre no GitHub com a sua conta e abra a página do repositório
+   (<https://github.com/LucaDRF/Projeto-DSL-ETL>). Clique no botão verde
+   **Code** → aba **Codespaces** → **Create codespace on main**. O link
+   <https://codespaces.new/LucaDRF/Projeto-DSL-ETL> leva direto à tela de
+   criação.
 2. Aguarde a criação. Na primeira vez leva alguns minutos, porque o
    `pip install -r requisitos.txt` roda automaticamente ao final.
 3. Abra o terminal (**Terminal → New Terminal**, ou `` Ctrl+` ``). Ele já
@@ -183,7 +186,7 @@ esquerda e podem ser abertos com um clique.
 > resolvidos a partir do diretório de trabalho atual, tanto na execução pelo
 > Python quanto ao rodar o `.sql` gerado diretamente no DuckDB.
 
-### Passo 1 — Conhecer os arquivos de exemplo
+### Passo 1: Conhecer os arquivos de exemplo
 
 | Arquivo | O que demonstra |
 |---|---|
@@ -195,9 +198,6 @@ esquerda e podem ser abertos com um clique.
 | `exemplos/dados/*.csv` | Arquivos de entrada |
 | `exemplos/saida/` | Pasta onde os CSVs de resultado são gravados |
 
-Os três primeiros são os programas originais da primeira versão da gramática
-(Fase 1), apenas com os caminhos ajustados e um `destino` acrescentado.
-
 Dados de entrada (`exemplos/dados/pedidos.csv`):
 
 ```csv
@@ -208,7 +208,7 @@ id,nome,valor
 4,Ana,10
 ```
 
-### Passo 2 — Compilar (gerar apenas o SQL)
+### Passo 2: Compilar (gerar apenas o SQL)
 
 ```bash
 python main.py exemplos/completo.etl --compile
@@ -228,7 +228,7 @@ SQL, use `-o`:
 python main.py exemplos/completo.etl --compile -o pipeline.sql
 ```
 
-### Passo 3 — Ver a árvore de parsing e a AST (opcional, didático)
+### Passo 3: Ver a árvore de parsing e a AST (opcional, didático)
 
 ```bash
 python main.py exemplos/completo.etl --compile --ast
@@ -238,6 +238,15 @@ Imprime primeiro a **árvore de parsing** produzida pelo Lark e depois a
 **AST** própria do compilador:
 
 ```text
+== Árvore de parsing (Lark) ==
+programa
+  fonte
+    pedidos
+    "exemplos/dados/pedidos.csv"
+    decl_coluna
+      id
+      inteiro
+    ...
 == AST ==
 Programa()
   declaracoes:
@@ -260,7 +269,7 @@ Programa()
     Destino(relacao='pedidos_final', caminho='exemplos/saida/completo.csv')
 ```
 
-### Passo 4 — Compilar e executar no DuckDB
+### Passo 4: Compilar e executar no DuckDB
 
 ```bash
 python main.py exemplos/completo.etl --run
@@ -281,7 +290,7 @@ id,valor_inteiro
 
 O CSV de entrada não é alterado.
 
-### Passo 5 — Executar os demais exemplos
+### Passo 5: Executar os demais exemplos
 
 ```bash
 python main.py exemplos/simples.etl  --run   # -> exemplos/saida/simples.csv
@@ -303,7 +312,7 @@ O lead 2 (e-mail vazio) e o lead 4 (origem `teste`) foram descartados. O lead 3
 tem pontuação baixa, mas entra por ter origem `indicacao`. A ordem das linhas
 não é garantida, pois o SQL gerado não usa `ORDER BY`.
 
-### Passo 6 — Ver um erro semântico
+### Passo 6: Ver um erro semântico
 
 ```bash
 python main.py exemplos/erro_semantico.etl --compile
@@ -318,7 +327,7 @@ O programa renomeia `valor` para `preco` e, em seguida, tenta filtrar por
 antes de qualquer execução. O código de saída é diferente de zero e nenhum
 arquivo `.sql` é gerado.
 
-### Passo 7 — Rodar o SQL gerado sem o compilador (opcional)
+### Passo 7: Rodar o SQL gerado sem o compilador (opcional)
 
 O arquivo `.sql` é independente. Pode ser executado pelo DuckDB, por exemplo
 pelo Python:
@@ -415,36 +424,37 @@ Arquivo .etl
 
 ```text
 Projeto-DSL-ETL/
-  main.py              CLI (--compile, --run, -o, --ast)
+  main.py              CLI (--compile, --run, -o, --ast); chama as fases em sequência
   gramatica.lark       gramática formal da DSL
   dsl_etl/
     erros.py           um tipo de erro por fase (leitura, sintaxe, semântica, execução)
     arvore.py          nós da AST (dataclasses) com linha/coluna de origem
     sintatico.py       Lark LALR + Transformer: árvore de parsing -> AST
     semantico.py       tabela de símbolos, esquemas e verificação de tipos
-    gerador.py         geração do SQL e helpers de escape
-    compilador.py      compilar(texto) = analisar_sintaxe -> analisar -> gerar_sql
+    gerador.py         geração do SQL e escape de nomes e strings
     executor.py        executar(sql): conexão DuckDB nova, em memória
   exemplos/            programas .etl, SQL gerado, CSVs de entrada e saída
   .devcontainer/       configuração do GitHub Codespaces (Python 3.12 + dependências)
 ```
 
-### Interface interna
+### Funções de cada fase
+
+O `main.py` chama uma função por fase, nesta ordem:
 
 ```python
-analisar_sintaxe(texto: str) -> Programa            # dsl_etl.sintatico
+analisar_sintaxe(texto: str) -> Tree                 # dsl_etl.sintatico
+construir_ast(arvore_lark: Tree) -> Programa         # dsl_etl.sintatico
 analisar(programa: Programa) -> ProgramaAnalisado    # dsl_etl.semantico
 gerar_sql(programa: ProgramaAnalisado) -> str        # dsl_etl.gerador
-compilar(texto: str) -> str                          # dsl_etl.compilador
-executar(sql: str) -> None                           # dsl_etl.executor
+executar(sql: str) -> None                           # dsl_etl.executor (só com --run)
 ```
 
-**Árvore de parsing ≠ AST.** A árvore do Lark espelha a gramática (tokens e
-regras). A AST (`Programa`, `Fonte`, `Transformacao`, `Filtrar`, `Comparacao`,
+**A árvore de parsing não é a AST.** A árvore do Lark espelha a gramática
+(tokens e regras). A AST (`Programa`, `Fonte`, `Transformacao`, `Filtrar`, `Comparacao`,
 `E`, `Ou`, `Nao`, `ReferenciaColuna`, `LiteralNumero`, ...) guarda só o
 significado, com strings já decodificadas e a posição de cada nó.
 
-**Compilador ≠ DuckDB.** O compilador só produz texto. Quem lê CSV, filtra e
+**O compilador não executa nada.** Ele só produz texto. Quem lê CSV, filtra e
 exporta é o DuckDB, chamado apenas no modo `--run` por um módulo separado
 (`executor.py`).
 
@@ -504,7 +514,7 @@ DuckDB: `10.6 → 11`), não trunca.
 - **Expressões**: `==` → `=`, `!=` → `<>`, `e` → `AND`, `ou` → `OR`,
   `nao` → `NOT`, com parênteses explícitos que preservam a estrutura da AST.
 - Cada instrução termina com `;` e é precedida por um comentário com a linha
-  de origem na DSL. A saída é determinística.
+  de origem na DSL.
 
 ---
 

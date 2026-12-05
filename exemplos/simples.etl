@@ -1,4 +1,4 @@
-# Exemplo "simples" (programa original da Fase 1).
+# Exemplo "simples": uma fonte, um filtro e um destino.
 # Execute a partir da raiz do projeto: os caminhos são relativos ao diretório atual.
 fonte pedidos = csv "exemplos/dados/pedidos.csv" { id: inteiro, nome: texto, valor: decimal }
 

@@ -18,7 +18,7 @@ from dsl_etl.arvore import formatar_arvore
 from dsl_etl.gerador import gerar_sql
 from dsl_etl.erros import ErroDSL, ErroLeitura
 from dsl_etl.executor import executar
-from dsl_etl.sintatico import analisar_sintaxe, gerar_arvore_sintatica
+from dsl_etl.sintatico import analisar_sintaxe, construir_ast
 from dsl_etl.semantico import DestinoAnalisado, analisar, normalizar_caminho
 
 
@@ -28,15 +28,12 @@ def ler_argumentos(argv: list[str] | None) -> argparse.Namespace:
         description="Compila programas da DSL ETL (.etl) para SQL do DuckDB.",
     )
     parser.add_argument("programa", help="arquivo .etl (UTF-8)")
-    modo = parser.add_mutually_exclusive_group()
+    modo = parser.add_mutually_exclusive_group(required=True)
     modo.add_argument("--compile", action="store_true", help="apenas gera o arquivo .sql")
     modo.add_argument("--run", action="store_true", help="gera o .sql e o executa no DuckDB")
     parser.add_argument("-o", "--output", help="arquivo SQL de saída (padrão: programa com extensão .sql)")
     parser.add_argument("--ast", action="store_true", help="imprime a árvore de parsing e a AST (didático)")
-    args = parser.parse_args(argv)
-    if not (args.compile or args.run):
-        parser.error("informe exatamente um modo: --compile ou --run")
-    return args
+    return parser.parse_args(argv)
 
 
 def ler_programa(caminho: Path) -> str:
@@ -66,10 +63,11 @@ def principal(argv: list[str] | None = None) -> int:
         texto = ler_programa(entrada)
 
         # Fases do compilador, uma a uma.
-        programa = analisar_sintaxe(texto)  # 1. léxica + sintática -> AST
+        arvore_lark = analisar_sintaxe(texto)  # 1. léxica + sintática
+        programa = construir_ast(arvore_lark)  #    árvore de parsing -> AST
         if args.ast:
             print("== Árvore de parsing (Lark) ==")
-            print(gerar_arvore_sintatica(texto).pretty())
+            print(arvore_lark.pretty())
             print("== AST ==")
             print(formatar_arvore(programa))
             print()

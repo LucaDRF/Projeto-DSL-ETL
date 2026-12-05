@@ -99,51 +99,9 @@ coluna.
 
 ## 2. Instalação
 
-Requisitos: **Python 3.10 ou superior**. Dependências de execução: `lark` e
-`duckdb`.
-
-Escolha o ambiente: [Linux/macOS](#21-linux-e-macos),
-[Windows](#22-windows) ou [GitHub Codespaces](#23-github-codespaces-sem-instalar-nada).
-
-### 2.1 Linux e macOS
-
-```bash
-# na raiz do projeto
-python3 -m venv .venv
-source .venv/bin/activate           # ativa o ambiente neste terminal
-pip install -r requisitos.txt       # lark + duckdb
-```
-
-> Se o Python do sistema for anterior ao 3.10, uma alternativa é o
-> [uv](https://docs.astral.sh/uv/): `uv venv --python 3.12 .venv` seguido de
-> `uv pip install --python .venv -r requisitos.txt`.
-
-O ambiente virtual (`.venv`) isola as dependências do projeto. Ativá-lo apenas
-faz o comando `python` apontar para o Python da `.venv`. Sem ativar, chame-o
-diretamente: `.venv/bin/python main.py ...`.
-
-### 2.2 Windows
-
-No **PowerShell** (no `cmd`, troque a ativação por `.venv\Scripts\activate.bat`):
-
-```powershell
-py -3.12 -m venv .venv              # ou: python -m venv .venv, se já for 3.10+
-.venv\Scripts\Activate.ps1
-pip install -r requisitos.txt
-python main.py exemplos\completo.etl --run
-```
-
-- Se o PowerShell bloquear o `Activate.ps1` (erro de *execution policy*), rode
-  uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-- Sem ativar: `.venv\Scripts\python.exe main.py exemplos\completo.etl --run`.
-- Os demais comandos deste README funcionam iguais. No `cmd`, use `type` em
-  vez de `cat`.
-
-### 2.3 GitHub Codespaces (sem instalar nada)
-
-O repositório inclui `.devcontainer/devcontainer.json`. O Codespace já é
-criado com Python 3.12 e as dependências instaladas; não é preciso criar
-`.venv`.
+O projeto roda no **GitHub Codespaces**, sem instalar nada na sua máquina. O
+repositório inclui `.devcontainer/devcontainer.json`, então o Codespace já é
+criado com Python 3.12 e com as dependências (`lark` e `duckdb`) instaladas.
 
 1. Entre no GitHub com a sua conta e abra a página do repositório
    (<https://github.com/LucaDRF/Projeto-DSL-ETL>). Clique no botão verde
